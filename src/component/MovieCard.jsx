@@ -1,10 +1,24 @@
 import React from "react";
+import { useMovieStore } from "../store/useMovieStore";
 
-const MovieCard = ({
-  movie: { title, vote_average, poster_path, release_date, original_language },
-}) => {
+const MovieCard = ({ movie }) => {
+  const { addFavorite, removeFavorite, isFavorite } = useMovieStore();
+
+  const favorite = isFavorite(movie.id);
+
+  const handleFavorite = () => {
+    if (favorite) {
+      removeFavorite(movie.id);
+    } else {
+      addFavorite(movie);
+    }
+  };
+
+  const { title, vote_average, poster_path, release_date, original_language } =
+    movie;
+
   return (
-    <div className="movie-card">
+    <div className="movie-card relative">
       <img
         src={
           poster_path
@@ -13,6 +27,16 @@ const MovieCard = ({
         }
         alt={title}
       />
+
+      {/* ⭐ Favorite Button */}
+      <button
+        onClick={handleFavorite}
+        className={`absolute top-2 right-2 text-xl p-2 rounded-full transition ${
+          favorite ? "bg-yellow-400 text-black" : "bg-black/60 text-white"
+        }`}
+      >
+        {favorite ? "★" : "☆"}
+      </button>
 
       <div className="mt-4">
         <h3>{title}</h3>
@@ -35,4 +59,5 @@ const MovieCard = ({
     </div>
   );
 };
+
 export default MovieCard;
